@@ -1,6 +1,88 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- rootn.ai GA4: analytics is opt-in and never uses VyralBro's property. -->
+<script>
+(function () {
+  'use strict';
+  var measurementId = 'G-LN5YJDH25Y';
+  var preferenceKey = 'rootn_analytics_preference_v1';
+  var active = false;
+  function preference() {
+    try { return localStorage.getItem(preferenceKey); } catch (_) { return null; }
+  }
+  function remember(value) {
+    try { localStorage.setItem(preferenceKey, value); } catch (_) {}
+  }
+  function startAnalytics() {
+    if (active) return;
+    active = true;
+    window['ga-disable-' + measurementId] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+    window.gtag('js', new Date());
+    window.gtag('config', measurementId, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname
+    });
+    var tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+    document.head.appendChild(tag);
+  }
+  function stopAnalytics() {
+    window['ga-disable-' + measurementId] = true;
+    active = false;
+    if (window.gtag) window.gtag('consent', 'update', {analytics_storage: 'denied'});
+    document.cookie.split(';').forEach(function (entry) {
+      var name = entry.split('=')[0].trim();
+      if (name === '_ga' || name === '_ga_' + measurementId.slice(2)) {
+        ['', '; domain=rootn.ai', '; domain=www.rootn.ai'].forEach(function (domain) {
+          document.cookie = name + '=; Max-Age=0; path=/' + domain;
+        });
+      }
+    });
+  }
+  if (preference() === 'accepted') startAnalytics();
+  document.addEventListener('DOMContentLoaded', function () {
+    var panel = document.getElementById('rootn-analytics-choice');
+    var settings = document.getElementById('rootn-analytics-settings');
+    var accept = document.getElementById('rootn-analytics-accept');
+    var decline = document.getElementById('rootn-analytics-decline');
+    function closePanel() { panel.hidden = true; }
+    function showPanel() { panel.hidden = false; }
+    if (!preference()) showPanel();
+    settings.addEventListener('click', showPanel);
+    accept.addEventListener('click', function () {
+      remember('accepted');
+      if (window.gtag && document.querySelector('script[src="https://www.googletagmanager.com/gtag/js?id=' + measurementId + '"]')) {
+        window['ga-disable-' + measurementId] = false;
+        window.gtag('consent', 'update', {analytics_storage: 'granted'});
+        active = true;
+      } else { startAnalytics(); }
+      closePanel();
+    });
+    decline.addEventListener('click', function () { remember('declined'); stopAnalytics(); closePanel(); });
+    document.addEventListener('click', function (event) {
+      if (!active || !window.gtag) return;
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link) return;
+      var destination;
+      try { destination = new URL(link.href); } catch (_) { return; }
+      var host = destination.hostname.replace(/^www\./, '');
+      if (host === 'vyralbro.in' || host === 'samyoga-skills.in') {
+        window.gtag('event', 'product_click', {product: host === 'vyralbro.in' ? 'VyralBro' : 'Samyoga Skills'});
+      } else if (destination.protocol === 'mailto:') {
+        var subject = new URLSearchParams(destination.search).get('subject');
+        var category = {'Partnership':'partnership','Press':'press','Careers':'careers','Responsible AI concern':'responsible_ai'}[subject] || 'general';
+        window.gtag('event', 'contact_click', {contact_type: category});
+      }
+    });
+  });
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rootn.ai: AI built for meaningful impact</title>
@@ -302,10 +384,19 @@ a{color:#17221D}a:hover{color:#1F5C45}
 <a href="https://samyoga-skills.in" style="color: #5E6862">Samyoga</a>
 <a href="#about" style="color: #5E6862">About</a>
 <a href="#contact" style="color: #5E6862">Contact</a>
+<button type="button" id="rootn-analytics-settings" style="color:#5E6862;background:transparent;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer">Analytics settings</button>
 </nav>
 </div>
 </footer>
 
+</div>
+<div id="rootn-analytics-choice" hidden role="region" aria-label="Analytics preferences" style="position:fixed;bottom:16px;right:16px;left:auto;width:360px;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;background:#F6F5F0;border:1px solid #DEDBD0;border-radius:14px;padding:18px;color:#17221D;box-shadow:0 6px 28px rgba(23,34,29,.14);font-family:Inter,Arial,sans-serif">
+  <strong style="font-size:16px">Help us understand how our website is used</strong>
+  <p style="font-size:14px;line-height:1.5;margin:8px 0 14px">With your permission, we use Google Analytics to measure visits and product link clicks. Analytics is optional; you can change your choice in the footer.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button id="rootn-analytics-accept" type="button" style="font:inherit;cursor:pointer;border:1px solid #1F5C45;background:#1F5C45;color:white;border-radius:999px;padding:9px 14px;font-size:14px">Allow analytics</button>
+    <button id="rootn-analytics-decline" type="button" style="font:inherit;cursor:pointer;border:1px solid #17221D;background:transparent;color:#17221D;border-radius:999px;padding:9px 14px;font-size:14px">Decline</button>
+  </div>
 </div>
 </body>
 </html>
